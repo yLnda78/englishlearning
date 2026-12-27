@@ -224,3 +224,12 @@ Pages.data=()=>{
   };
   $("#rs").onclick=()=>{if(confirm("Hapus SEMUA data? Tindakan ini tidak bisa dibatalkan.")){localStorage.removeItem(Store.KEY);Store.load();toast("Data dihapus");Pages.dashboard()}};
 };
+
+/* Periode belajar 4 Jan 2027 – 1 Sep 2028 */
+const PERIOD={a:"2027-01-04",b:"2028-09-01"};
+function periodCard(){
+  const n=k=>Math.round((Date.parse(k)-Date.parse(PERIOD.a))/864e5),total=n(PERIOD.b)+1,now=Math.min(total,Math.max(0,n(today())+1));
+  const A=Store.acts().filter(x=>x.date>=PERIOD.a&&x.date<=PERIOD.b),jam=A.reduce((s,x)=>s+x.min,0)/60,target=total*Store.d.goal/60;
+  return `<section class="card"><h3>Periode 4 Jan 2027 – 1 Sep 2028</h3><p>${total} hari (86 minggu + 5 hari) · hari ke-${now} · sisa ${total-now} hari</p><progress max="${total}" value="${now}" style="width:100%"></progress><p>Waktu belajar: ${jam.toFixed(1)} dari ${target.toFixed(1)} jam · Hari aktif: ${new Set(A.map(x=>x.date)).size}</p></section>`;
+}
+["dashboard","progress"].forEach(k=>{const f=Pages[k];Pages[k]=a=>{f(a);$("#view").insertAdjacentHTML("beforeend",periodCard())}});
